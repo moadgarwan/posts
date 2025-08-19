@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Book Posting Calendar - Aug 20 to Sep 30</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        
+        .calendar-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .month-label {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+        
+        .calendar-day {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 10px;
+            min-height: 100px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid transparent; /* Added for smooth transition */
+        }
+        
+        .calendar-day:hover {
+            background: linear-gradient(135deg, #e0e0ff 0%, #f0e0ff 100%);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .calendar-day.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .calendar-day.active:hover {
+            background: linear-gradient(135deg, #7788ee 0%, #865bb3 100%);
+        }
+        
+        /* NEW STYLE FOR TODAY'S DATE */
+        .calendar-day.today {
+            border: 3px solid #ffeb3b;
+            box-shadow: 0 0 15px rgba(255, 235, 59, 0.7);
+        }
+
+        .calendar-day-number {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+        
+        .calendar-day-posts {
+            font-size: 0.85em;
+            line-height: 1.3;
+            opacity: 0.9;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-radius: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1em;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .modal-close:hover {
+            color: #333;
+        }
+        
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .modal-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .modal-date {
+            color: #666;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        
+        .posts-grid {
+            display: grid;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .post-preview {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f9f9ff 0%, #fff9ff 100%);
+            transition: all 0.3s;
+        }
+        
+        .post-preview:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .post-account {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .post-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .post-image-container {
+            text-align: center;
+            position: relative;
+        }
+        
+        .post-image {
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 9/16;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+        }
+        
+        .post-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .image-placeholder-modal {
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 9/16;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #ccc;
+            margin: 0 auto 10px;
+            transition: all 0.3s;
+        }
+        
+        .image-placeholder-modal:hover {
+            background: linear-gradient(135deg, #e0e0e0 0%, #d0d0d0 100%);
+        }
+        
+        .post-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+        
+        .post-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            margin: 2px;
+            font-weight: 600;
+        }
+        
+        .post-badge.book1 {
+            background: linear-gradient(135deg, #e3f2fd 0%, #d0e7ff 100%);
+            color: #1976d2;
+        }
+        
+        .post-badge.book2 {
+            background: linear-gradient(135deg, #fce4ec 0%, #ffd0e1 100%);
+            color: #c2185b;
+        }
+        
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            animation: fadeIn 0.3s;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-modal.show {
+            display: flex;
+        }
+
+        .image-modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+            object-fit: contain;
+            animation: zoomIn 0.3s;
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .image-modal-close:hover {
+            color: #bbb;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); }
+            to { transform: scale(1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .calendar-grid {
+                gap: 5px;
+            }
+            
+            .calendar-day {
+                min-height: 70px;
+                padding: 5px;
+            }
+            
+            .calendar-day-number {
+                font-size: 1em;
+            }
+            
+            .calendar-day-posts {
+                font-size: 0.75em;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .post-images {
+                grid-template-columns: 1fr;
+            }
+            
+            .post-image {
+                max-width: 250px;
+                margin: 0 auto 10px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                gap: 15px;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 TikTok Book Posting Calendar</h1>
+        <div class="subtitle">August 20 - September 30, 2025 | Click any day to see posting details</div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);"></div>
+                <span><strong>Book 1:</strong> Islam Taught Me</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #c2185b 0%, #880e4f 100%);"></div>
+                <span><strong>Book 2:</strong> A Better Muslima</span>
+            </div>
+        </div>
+        
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <div class="month-label">📅 August 2025</div>
+            </div>
+            <div class="calendar-grid">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+                
+                <div></div><div></div><div></div>
+                
+                <div id="day-2025-08-20" class="calendar-day active" onclick="showDayDetails(0, 'Wednesday, August 20')">
+                    <div class="calendar-day-number">20</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-21" class="calendar-day active" onclick="showDayDetails(1, 'Thursday, August 21')">
+                    <div class="calendar-day-number">21</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-22" class="calendar-day active" onclick="showDayDetails(2, 'Friday, August 22')">
+                    <div class="calendar-day-number">22</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-23" class="calendar-day active" onclick="showDayDetails(3, 'Saturday, August 23')">
+                    <div class="calendar-day-number">23</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-24" class="calendar-day active" onclick="showDayDetails(4, 'Sunday, August 24')">
+                    <div class="calendar-day-number">24</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-25" class="calendar-day active" onclick="showDayDetails(5, 'Monday, August 25')">
+                    <div class="calendar-day-number">25</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-26" class="calendar-day active" onclick="showDayDetails(6, 'Tuesday, August 26')">
+                    <div class="calendar-day-number">26</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-27" class="calendar-day active" onclick="showDayDetails(7, 'Wednesday, August 27')">
+                    <div class="calendar-day-number">27</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-28" class="calendar-day active" onclick="showDayDetails(8, 'Thursday, August 28')">
+                    <div class="calendar-day-number">28</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-29" class="calendar-day active" onclick="showDayDetails(9, 'Friday, August 29')">
+                    <div class="calendar-day-number">29</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-30" class="calendar-day active" onclick="showDayDetails(10, 'Saturday, August 30')">
+                    <div class="calendar-day-number">30</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+                <div id="day-2025-08-31" class="calendar-day active" onclick="showDayDetails(11, 'Sunday, August 31')">
+                    <div class="calendar-day-number">31</div>
+                    <div class="calendar-day-posts">📱 5 posts</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <div class="month-label">📅 September 2025</div>
+            </div>
+            <div class="calendar-grid" id="septemberCalendar">
+                </div>
+        </div>
+    </div>
+    
+    <div id="dayModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-title">📱 Daily Posting Schedule</div>
+                <div class="modal-date" id="modalDate"></div>
+            </div>
+            <div class="posts-grid" id="postsGrid">
+                </div>
+        </div>
+    </div>
+
+    <div id="imageModal" class="image-modal">
+        <span class="image-modal-close">&times;</span>
+        <img class="image-modal-content" id="modalImage">
+    </div>
+    
+    <script>
+        // Book page titles and images
+        const bookPages = {
+            book1: {
+                pages: [
+                    "Page 15 - O Maryam, do not grieve!", "Page 16 - Trust in Allah", "Page 17 - Trust & Comfort",
+                    "Page 59 - Find Comfort in Allah's Mercy", "Page 88 - Cherish Your Father", "Page 95 - Seek Relief in Prayer",
+                    "Page 106 - Never Despair", "Page 119 - Have Faith in Allah's Reward", "Page 127 - Stop Backbiting and Gossiping",
+                    "Page 132 - Be Kind to Your Family", "Page 149 - Make Excuses for People", "Page 150 - Understanding & Avoiding Suspicion"
+                ],
+                images: [
+                    "https://i.ibb.co/Z6GmkFm8/Post-1.jpg", "https://i.ibb.co/wNjgSbRV/Post-2.jpg", "https://i.ibb.co/ccyQFq8P/Post-3.jpg",
+                    "https://i.ibb.co/wxhbTFy/Post-4.jpg", "https://i.ibb.co/6Jfgt9YX/Post-5.jpg", "https://i.ibb.co/hx2Jgbr0/Post-6.jpg",
+                    "https://i.ibb.co/93sYTJgF/Post-7.jpg", "https://i.ibb.co/yF0GP6m7/Post-8.jpg", "https://i.ibb.co/1JmSdrK3/Post-9.jpg",
+                    "https://i.ibb.co/5XRsDnB7/Post-10.jpg", "https://i.ibb.co/Lzj11vNJ/Post-11.jpg", "https://i.ibb.co/4RV8Fthq/Post-12.jpg"
+                ],
+                additional: [
+                    "Additional Post 1", "Additional Post 2", "Additional Post 3", "Additional Post 4", "Additional Post 5",
+                    "Additional Post 6", "Additional Post 7", "Additional Post 8", "Additional Post 9", "Additional Post 10"
+                ],
+                additionalImages: [
+                    "https://i.ibb.co/VYPFrVwP/Add-Post-1.jpg", "https://i.ibb.co/bjVDnNXR/Add-Post-2.jpg", "https://i.ibb.co/R4d5ptBP/Add-Post-3.jpg",
+                    "https://i.ibb.co/HfdJ7n4X/Add-Post-4.jpg", "https://i.ibb.co/Yskj7sy/Add-Post-5.jpg", "https://i.ibb.co/DgPY0GPn/Add-Post-6.jpg",
+                    "https://i.ibb.co/xNmMrgy/Add-Post-7.jpg", "https://i.ibb.co/5XqmnG68/Add-Post-8.jpg", "https://i.ibb.co/Y7d3gVdL/Add-Post-9.jpg",
+                    "https://i.ibb.co/KxLPtF0w/Add-Post-10.jpg"
+                ]
+            },
+            book2: {
+                pages: [
+                    "A Better Muslima - Page 1", "A Better Muslima - Page 2", "A Better Muslima - Page 3", "A Better Muslima - Page 4",
+                    "A Better Muslima - Page 5", "A Better Muslima - Page 6", "A Better Muslima - Page 7", "A Better Muslima - Page 8",
+                    "A Better Muslima - Page 9", "A Better Muslima - Page 10", "A Better Muslima - Page 11", "A Better Muslima - Page 12"
+                ],
+                images: [
+                    "https://i.ibb.co/PzYsXrhr/Second-Book-Post-1.jpg", "https://i.ibb.co/zvVQDgS/Second-Book-Post-2.jpg", "https://i.ibb.co/gMkxQQwB/Second-Book-Post-3.jpg",
+                    "https://i.ibb.co/tpbnkwLP/Second-Book-Post-4.jpg", "https://i.ibb.co/3mPGqPSg/Second-Book-Post-5.jpg", "https://i.ibb.co/Zp8h8tGF/Second-Book-Post-6.jpg",
+                    "https://i.ibb.co/5WNGb9GJ/Second-Book-Post-7.jpg", "https://i.ibb.co/v4MNgHwZ/Second-Book-Post-8.jpg", "https://i.ibb.co/qLYj6Rx6/Second-Book-Post-9.jpg",
+                    "https://i.ibb.co/FbGWxwb5/Second-Book-Post-10.jpg", "https://i.ibb.co/PZzp97w8/Second-Book-Post-11.jpg", "https://i.ibb.co/fGvcmCQS/Second-Book-Post-12.jpg"
+                ]
+            }
+        };
+        
+        const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        
+        function generateSchedule() {
+            const scheduleData = [];
+            const startDate = new Date('2025-08-20');
+            const book1Pages = [1,2,3,4,5,6,7,8,9,10,11,12];
+            const book1Additional = [1,2,3,4,5,6,7,8,9,10];
+            const book2Pages = [1,2,3,4,5,6,7,8,9,10,11,12];
+            const account3Book1Offset = 6;
+            const account3Book2Offset = 6;
+            
+            for (let day = 0; day < 42; day++) {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + day);
+                const cycleDay = day % 12;
+                const addCycleDay = day % 10;
+                const book2CycleDay = day % 12;
+                const dayData = {
+                    date: currentDate,
+                    dayIndex: day,
+                    account1: { post1: book1Pages[cycleDay], post2: book1Additional[addCycleDay] },
+                    account2: book2Pages[book2CycleDay],
+                    account3: { post1: book1Pages[(cycleDay + account3Book1Offset) % 12], post2: book2Pages[(book2CycleDay + account3Book2Offset) % 12] }
+                };
+                scheduleData.push(dayData);
+            }
+            return scheduleData;
+        }
+        
+        function showDayDetails(dayIndex, dateStr) {
+            const modal = document.getElementById('dayModal');
+            const modalDate = document.getElementById('modalDate');
+            const postsGrid = document.getElementById('postsGrid');
+            const schedule = generateSchedule();
+            const dayData = schedule[dayIndex];
+            
+            if (!dateStr) {
+                const date = dayData.date;
+                dateStr = `${daysOfWeek[date.getDay()]}, ${months[date.getMonth()]} ${date.getDate()}`;
+            }
+            
+            modalDate.textContent = dateStr;
+            postsGrid.innerHTML = '';
+            
+            const account1Html = `
+                <div class="post-preview">
+                    <div class="post-account">📱 Account 1: Islam Taught Me</div>
+                    <div class="post-images">
+                        <div class="post-image-container">
+                            <img src="${bookPages.book1.images[dayData.account1.post1 - 1]}" alt="${bookPages.book1.pages[dayData.account1.post1 - 1]}" class="post-image">
+                            <div class="post-label">Post 1: ${bookPages.book1.pages[dayData.account1.post1 - 1]}</div>
+                        </div>
+                        <div class="post-image-container">
+                            <img src="${bookPages.book1.additionalImages[dayData.account1.post2 - 1]}" alt="${bookPages.book1.additional[dayData.account1.post2 - 1]}" class="post-image">
+                            <div class="post-label">Post 2: ${bookPages.book1.additional[dayData.account1.post2 - 1]}</div>
+                        </div>
+                    </div>
+                </div>`;
+            
+            const account2Html = `
+                <div class="post-preview">
+                    <div class="post-account">📱 Account 2: H. Abdulhakim</div>
+                    <div class="post-images">
+                        <div class="post-image-container">
+                            <img src="${bookPages.book2.images[dayData.account2 - 1]}" alt="${bookPages.book2.pages[dayData.account2 - 1]}" class="post-image">
+                            <div class="post-label">${bookPages.book2.pages[dayData.account2 - 1]}</div>
+                        </div>
+                    </div>
+                </div>`;
+            
+            const account3Html = `
+                <div class="post-preview">
+                    <div class="post-account">📱 Account 3: Nh Books</div>
+                    <div class="post-images">
+                        <div class="post-image-container">
+                            <img src="${bookPages.book1.images[dayData.account3.post1 - 1]}" alt="${bookPages.book1.pages[dayData.account3.post1 - 1]}" class="post-image">
+                            <div class="post-label">Post 1: ${bookPages.book1.pages[dayData.account3.post1 - 1]}</div>
+                        </div>
+                        <div class="post-image-container">
+                            <img src="${bookPages.book2.images[dayData.account3.post2 - 1]}" alt="${bookPages.book2.pages[dayData.account3.post2 - 1]}" class="post-image">
+                            <div class="post-label">Post 2: ${bookPages.book2.pages[dayData.account3.post2 - 1]}</div>
+                        </div>
+                    </div>
+                </div>`;
+            
+            postsGrid.innerHTML = account1Html + account2Html + account3Html;
+            modal.classList.add('show');
+        }
+        
+        function closeModal() {
+            document.getElementById('dayModal').classList.remove('show');
+        }
+        
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('dayModal')) {
+                closeModal();
+            }
+        }
+        
+        function populateSeptemberCalendar() {
+            const septemberGrid = document.getElementById('septemberCalendar');
+            const septemberDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            
+            let calendarHtml = `<div class="calendar-day-header">Sun</div><div class="calendar-day-header">Mon</div><div class="calendar-day-header">Tue</div><div class="calendar-day-header">Wed</div><div class="calendar-day-header">Thu</div><div class="calendar-day-header">Fri</div><div class="calendar-day-header">Sat</div><div></div>`;
+            
+            for (let i = 1; i <= 30; i++) {
+                const dayIndex = 11 + i;
+                const dayOfWeek = (i % 7);
+                const dayName = septemberDays[dayOfWeek];
+                // ID ADDED HERE
+                const dayId = `day-2025-09-${String(i).padStart(2, '0')}`;
+                
+                calendarHtml += `
+                    <div id="${dayId}" class="calendar-day active" onclick="showDayDetails(${dayIndex}, '${dayName}, September ${i}')">
+                        <div class="calendar-day-number">${i}</div>
+                        <div class="calendar-day-posts">📱 5 posts</div>
+                    </div>`;
+            }
+            septemberGrid.innerHTML = calendarHtml;
+        }
+        
+        function openImageModal(src) {
+            const imageModal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = src;
+            imageModal.classList.add('show');
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('show');
+        }
+
+        // NEW FUNCTION TO HIGHLIGHT TODAY
+        function highlightToday() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const todayId = `day-${year}-${month}-${day}`;
+            const todayCell = document.getElementById(todayId);
+            if (todayCell) {
+                todayCell.classList.add('today');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            populateSeptemberCalendar();
+            highlightToday(); // Called on page load
+
+            document.getElementById('postsGrid').addEventListener('click', function(event) {
+                if (event.target.classList.contains('post-image')) {
+                    openImageModal(event.target.src);
+                }
+            });
+
+            const imageModal = document.getElementById('imageModal');
+            document.querySelector('.image-modal-close').onclick = closeImageModal;
+            imageModal.onclick = function(event) {
+                if (event.target === imageModal) {
+                    closeImageModal();
+                }
+            };
+        });
+    </script>
+</body>
+</html>
